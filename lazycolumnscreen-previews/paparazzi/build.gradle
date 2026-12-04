@@ -71,5 +71,5 @@ dependencies {
     debugImplementation "androidx.compose.ui:ui-test-manifest"
 
     testImplementation 'com.google.testparameterinjector:test-parameter-injector:1.25'
-    testImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.10.0'
+    testImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.11.0'
 }

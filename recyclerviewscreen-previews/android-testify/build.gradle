@@ -1,9 +1,23 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'io.github.sergio-sastre.ComposablePreviewScanner:core:0.11.0'
+    }
+}
+
 plugins {
     id 'com.android.library'
     id 'org.jetbrains.kotlin.android'
     id 'dev.testify'
     id 'org.jetbrains.kotlin.plugin.compose'
 }
+
+import org.gradle.api.attributes.Attribute
+import sergio.sastre.composable.preview.scanner.core.scanner.config.classpath.Classpath
+import sergio.sastre.composable.preview.scanner.core.scanner.config.classpath.SourceSet
+import sergio.sastre.composable.preview.scanner.core.scanresult.dump.ScanResultDumper
 
 ext {
     SCREENSHOT_ANNOTATION = "screenshotAnnotation"
@@ -98,6 +112,68 @@ tasks.register('copyScreenshots', Copy) {
     into "src/androidTest/assets"
 }
 
+abstract class DumpPreviewsTask extends DefaultTask {
+    @InputDirectory
+    abstract DirectoryProperty getCompiledClassesDir()
+
+    @Internal
+    abstract DirectoryProperty getModuleBuildDir()
+
+    @org.gradle.api.tasks.Classpath
+    abstract ConfigurableFileCollection getExternalPreviewsClasspath()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputAssetsDir()
+
+    @TaskAction
+    void dump() {
+        new ScanResultDumper()
+                .setExternalPreviewsClasspath(externalPreviewsClasspath.files.toList())
+                .setTargetSourceSet(
+                        new Classpath(
+                                SourceSet.MAIN,
+                                "debug",
+                                moduleBuildDir.get().asFile.absolutePath
+                        )
+                )
+                .scanPackageTrees("snapshot.testing.recyclerview_previews.android_testify")
+                .dumpScanResultToFileInAssets(
+                        outputAssetsDir.get().asFile,
+                        "scan_result.json",
+                        [
+                                "androidx.compose.ui.tooling.preview",
+                                "androidx.wear.compose.ui.tooling.preview"
+                        ],
+                        "custom_previews.json"
+                )
+    }
+}
+
+def dumpPreviews = tasks.register('dumpPreviews', DumpPreviewsTask) {
+    dependsOn 'compileDebugKotlin'
+    compiledClassesDir.set(layout.buildDirectory.dir('tmp/kotlin-classes/debug'))
+    moduleBuildDir.set(layout.buildDirectory)
+    outputAssetsDir.set(layout.buildDirectory.dir('generated/scan-assets'))
+    externalPreviewsClasspath.from(
+            configurations.named('debugCompileClasspath').map { config ->
+                config.incoming.artifactView { view ->
+                    view.attributes { attrs ->
+                        attrs.attribute(Attribute.of('artifactType', String), 'android-classes-jar')
+                    }
+                }.files
+            }
+    )
+}
+
+androidComponents {
+    onVariants(selector().withName('debug')) { variant ->
+        variant.androidTest?.sources?.assets?.addGeneratedSourceDirectory(
+                dumpPreviews,
+                { it.outputAssetsDir }
+        )
+    }
+}
+
 dependencies {
     implementation project(":recyclerviewscreen")
 
@@ -124,7 +200,7 @@ dependencies {
     androidTestImplementation 'com.google.testparameterinjector:test-parameter-injector:1.25'
     androidTestImplementation 'com.github.sergio-sastre.AndroidUiTestingUtils:utils:2.11.0'
     androidTestImplementation 'com.github.sergio-sastre.AndroidUiTestingUtils:android-testify:2.11.0'
-    debugImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.10.0'
+    debugImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.11.0'
 
     androidTestImplementation 'androidx.test:rules:1.7.0'
 

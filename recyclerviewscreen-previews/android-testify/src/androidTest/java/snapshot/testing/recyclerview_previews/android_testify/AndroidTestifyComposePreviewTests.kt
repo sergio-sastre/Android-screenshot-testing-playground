@@ -43,14 +43,11 @@ import snapshot.testing.recyclerview_previews.android_testify.utils.AndroidTesti
 import sergio.sastre.uitesting.utils.common.Orientation as ComposableConfigOrientation
 
 /**
- * First of all, execute the command below to dump the previews under "main" into a json file.
- * For now, ComposablePreviewScanner requires that to be done in a "unit test".
- *    ./gradlew :recyclerviewscreen-previews:android-testify:testDebugUnitTest --tests 'SaveScanResultInAssets'
+ * Previews under "main" are automatically dumped into JSON files in androidTest assets before
+ * running instrumentation tests via the Gradle task:
+ *    ./gradlew :recyclerviewscreen-previews:android-testify:dumpPreviews
  *
- * WARNING: Remember to execute that command again if you modify your Previews or their params.
- *
- *
- * Then record or verify accordingly.
+ * Record or verify accordingly:
  * 1. Record:
  *    ./gradlew :recyclerviewscreen-previews:android-testify:screenshotRecord
  * 2. Verify:
@@ -74,7 +71,7 @@ import sergio.sastre.uitesting.utils.common.Orientation as ComposableConfigOrien
 object ComposablePreviewProvider : TestParameterValuesProvider() {
     override fun provideValues(context: Context?): List<ComposablePreview<AndroidPreviewInfo>> =
         AndroidComposablePreviewScanner()
-            // The name of this file must match the one we dump into in the "unit test"
+            // The names of these files must match the ones dumped by the `dumpPreviews` Gradle task
             .scanFile(
                 targetInputStream = getInstrumentation().context.assets.open("scan_result.json"),
                 customPreviewsInfoInputStream = getInstrumentation().context.assets.open("custom_previews.json")
