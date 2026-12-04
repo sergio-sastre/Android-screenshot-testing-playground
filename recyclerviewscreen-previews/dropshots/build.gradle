@@ -5,6 +5,8 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
+apply from: "$rootDir/gradle/dump-previews.gradle"
+
 android {
     namespace 'snapshot.testing.recyclerview_previews.dropshots'
     compileSdk 36
