@@ -25,6 +25,8 @@ import sergio.sastre.composable.preview.scanner.android.device.domain.Orientatio
 import sergio.sastre.composable.preview.scanner.android.screenshotid.AndroidPreviewScreenshotIdBuilder
 import sergio.sastre.composable.preview.scanner.core.preview.ComposablePreview
 import sergio.sastre.composable.preview.scanner.core.preview.getAnnotation
+import sergio.sastre.composable.preview.scanner.core.scanner.config.classpath.Classpath
+import sergio.sastre.composable.preview.scanner.core.scanner.config.classpath.SourceSet
 import sergio.sastre.uitesting.android_testify.screenshotscenario.assertSame
 import sergio.sastre.uitesting.android_testify.screenshotscenario.generateDiffs
 import sergio.sastre.uitesting.android_testify.screenshotscenario.setContent
@@ -71,6 +73,7 @@ import sergio.sastre.uitesting.utils.common.Orientation as ComposableConfigOrien
 object ComposablePreviewProvider : TestParameterValuesProvider() {
     override fun provideValues(context: Context?): List<ComposablePreview<AndroidPreviewInfo>> =
         AndroidComposablePreviewScanner()
+            .setTargetSourceSet(Classpath(SourceSet.MAIN))
             // The names of these files must match the ones dumped by the `dumpPreviews` Gradle task
             .scanFile(
                 targetInputStream = getInstrumentation().context.assets.open("scan_result.json"),
