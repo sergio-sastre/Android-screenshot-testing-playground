@@ -1,0 +1,122 @@
+// Reusable Gradle script plugin for instrumentation screenshot tests using ComposablePreviewScanner.
+//
+// Usage in any Android submodule's build.gradle:
+//   apply from: "$rootDir/gradle/dump-previews.gradle"
+//
+// Optional overrides (defaults work out-of-the-box when previews live under android.namespace):
+//   dumpPreviewsConfig {
+//       packageTrees = ['my.custom.package']
+//       variantName = 'debug'
+//       scanFileName = 'scan_result.json'
+//   }
+
+// Adds ComposablePreviewScanner:core to this script's buildscript classpath so ScanResultDumper
+// can run inside a Gradle task at build time.
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'io.github.sergio-sastre.ComposablePreviewScanner:core:0.11.1'
+    }
+}
+
+import org.gradle.api.attributes.Attribute
+import sergio.sastre.composable.preview.scanner.core.scanner.config.classpath.Classpath
+import sergio.sastre.composable.preview.scanner.core.scanner.config.classpath.SourceSet
+import sergio.sastre.composable.preview.scanner.core.scanresult.dump.ScanResultDumper
+
+// Per-submodule configuration exposed as `dumpPreviewsConfig { ... }`.
+abstract class DumpPreviewsExtension {
+    abstract ListProperty<String> getPackageTrees()
+    abstract Property<String> getVariantName()
+    abstract Property<String> getScanFileName()
+}
+
+// Configuration-cache-compatible task that scans compiled Kotlin classes for @Preview functions
+// and dumps the ClassGraph scan results as JSON files into the submodule's generated assets dir.
+abstract class DumpPreviewsTask extends DefaultTask {
+    // Compiled Kotlin classes of the target variant; declared as @InputDirectory for up-to-date checks.
+    @InputDirectory
+    abstract DirectoryProperty getCompiledClassesDir()
+
+    // Submodule's build/ directory, passed as rootDir to Classpath so ScanResultDumper locates compiled classes.
+    @Internal
+    abstract DirectoryProperty getModuleBuildDir()
+
+    // Module's compile classpath JARs (needed because Gradle's buildscript classpath does not include
+    // the module's dependencies such as androidx.compose.ui:ui-tooling-preview or custom multipreviews).
+    @org.gradle.api.tasks.Classpath
+    abstract ConfigurableFileCollection getExternalPreviewsClasspath()
+
+    @Input
+    abstract ListProperty<String> getPackageTrees()
+
+    @Input
+    abstract Property<String> getVariantName()
+
+    @Input
+    abstract Property<String> getScanFileName()
+
+    // Directory where scan_result.json and custom_previews.json are written.
+    @OutputDirectory
+    abstract DirectoryProperty getOutputAssetsDir()
+
+    @TaskAction
+    void dump() {
+        String[] packages = packageTrees.get().toArray(new String[0])
+        new ScanResultDumper()
+                .setExternalPreviewsClasspath(externalPreviewsClasspath.files.toList())
+                .setTargetSourceSet(
+                        new Classpath(
+                                SourceSet.MAIN,
+                                variantName.get(),
+                                moduleBuildDir.get().asFile.absolutePath
+                        )
+                )
+                .scanPackageTrees(packages)
+                .dumpScanResultToFileInAssets(
+                        outputAssetsDir.get().asFile,
+                        scanFileName.get()
+                )
+    }
+}
+
+// Register extension with sensible defaults derived from the applying submodule.
+def dumpPreviewsExt = extensions.create('dumpPreviewsConfig', DumpPreviewsExtension)
+dumpPreviewsExt.packageTrees.convention(provider { [android.namespace] })
+dumpPreviewsExt.variantName.convention('debug')
+dumpPreviewsExt.scanFileName.convention('scan_result.json')
+
+// Register the `dumpPreviews` task in the applying submodule.
+def dumpPreviews = tasks.register('dumpPreviews', DumpPreviewsTask) {
+    def variant = dumpPreviewsExt.variantName.get()
+    def capitalizedVariant = variant.capitalize()
+    dependsOn "compile${capitalizedVariant}Kotlin"
+    compiledClassesDir.set(layout.buildDirectory.dir("tmp/kotlin-classes/${variant}"))
+    moduleBuildDir.set(layout.buildDirectory)
+    outputAssetsDir.set(layout.buildDirectory.dir('generated/scan-assets'))
+    packageTrees.set(dumpPreviewsExt.packageTrees)
+    variantName.set(dumpPreviewsExt.variantName)
+    scanFileName.set(dumpPreviewsExt.scanFileName)
+    externalPreviewsClasspath.from(
+            configurations.named("${variant}CompileClasspath").map { config ->
+                config.incoming.artifactView { view ->
+                    view.attributes { attrs ->
+                        attrs.attribute(Attribute.of('artifactType', String), 'android-classes-jar')
+                    }
+                }.files
+            }
+    )
+}
+
+// Register the generated assets directory with AGP so `dumpPreviews` runs automatically before
+// packaging androidTest assets (without writing untracked JSON files into src/androidTest/assets).
+androidComponents {
+    onVariants(selector().withName(dumpPreviewsExt.variantName.get())) { variant ->
+        variant.androidTest?.sources?.assets?.addGeneratedSourceDirectory(
+                dumpPreviews,
+                { it.outputAssetsDir }
+        )
+    }
+}

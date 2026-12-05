@@ -79,5 +79,5 @@ dependencies {
     testImplementation 'com.google.testparameterinjector:test-parameter-injector:1.25'
     testImplementation 'io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support:1.79.0'
     testImplementation 'io.github.takahirom.roborazzi:roborazzi-compose:1.79.0'
-    testImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.10.0'
+    testImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.11.1'
 }
