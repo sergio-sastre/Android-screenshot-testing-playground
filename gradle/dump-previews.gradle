@@ -8,11 +8,6 @@
 //       packageTrees = ['my.custom.package']
 //       variantName = 'debug'
 //       scanFileName = 'scan_result.json'
-//       customPreviewsFileName = 'custom_previews.json'
-//       customPreviewsPackages = [
-//           'androidx.compose.ui.tooling.preview',
-//           'androidx.wear.compose.ui.tooling.preview',
-//       ]
 //   }
 
 // Adds ComposablePreviewScanner:core to this script's buildscript classpath so ScanResultDumper
@@ -22,7 +17,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'io.github.sergio-sastre.ComposablePreviewScanner:core:0.11.0'
+        classpath 'io.github.sergio-sastre.ComposablePreviewScanner:core:0.11.1'
     }
 }
 
@@ -36,8 +31,6 @@ abstract class DumpPreviewsExtension {
     abstract ListProperty<String> getPackageTrees()
     abstract Property<String> getVariantName()
     abstract Property<String> getScanFileName()
-    abstract ListProperty<String> getCustomPreviewsPackages()
-    abstract Property<String> getCustomPreviewsFileName()
 }
 
 // Configuration-cache-compatible task that scans compiled Kotlin classes for @Preview functions
@@ -65,12 +58,6 @@ abstract class DumpPreviewsTask extends DefaultTask {
     @Input
     abstract Property<String> getScanFileName()
 
-    @Input
-    abstract ListProperty<String> getCustomPreviewsPackages()
-
-    @Input
-    abstract Property<String> getCustomPreviewsFileName()
-
     // Directory where scan_result.json and custom_previews.json are written.
     @OutputDirectory
     abstract DirectoryProperty getOutputAssetsDir()
@@ -88,13 +75,9 @@ abstract class DumpPreviewsTask extends DefaultTask {
                         )
                 )
                 .scanPackageTrees(packages)
-                // Groovy cannot use Kotlin default parameters without @JvmOverloads, so all 4 args
-                // (including customPreviewsPackages) are passed explicitly.
                 .dumpScanResultToFileInAssets(
                         outputAssetsDir.get().asFile,
-                        scanFileName.get(),
-                        customPreviewsPackages.get(),
-                        customPreviewsFileName.get()
+                        scanFileName.get()
                 )
     }
 }
@@ -104,11 +87,6 @@ def dumpPreviewsExt = extensions.create('dumpPreviewsConfig', DumpPreviewsExtens
 dumpPreviewsExt.packageTrees.convention(provider { [android.namespace] })
 dumpPreviewsExt.variantName.convention('debug')
 dumpPreviewsExt.scanFileName.convention('scan_result.json')
-dumpPreviewsExt.customPreviewsPackages.convention([
-        'androidx.compose.ui.tooling.preview',
-        'androidx.wear.compose.ui.tooling.preview',
-])
-dumpPreviewsExt.customPreviewsFileName.convention('custom_previews.json')
 
 // Register the `dumpPreviews` task in the applying submodule.
 def dumpPreviews = tasks.register('dumpPreviews', DumpPreviewsTask) {
@@ -121,8 +99,6 @@ def dumpPreviews = tasks.register('dumpPreviews', DumpPreviewsTask) {
     packageTrees.set(dumpPreviewsExt.packageTrees)
     variantName.set(dumpPreviewsExt.variantName)
     scanFileName.set(dumpPreviewsExt.scanFileName)
-    customPreviewsPackages.set(dumpPreviewsExt.customPreviewsPackages)
-    customPreviewsFileName.set(dumpPreviewsExt.customPreviewsFileName)
     externalPreviewsClasspath.from(
             configurations.named("${variant}CompileClasspath").map { config ->
                 config.incoming.artifactView { view ->

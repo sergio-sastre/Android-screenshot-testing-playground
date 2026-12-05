@@ -82,5 +82,5 @@ dependencies {
     }
     androidTestImplementation 'com.google.testparameterinjector:test-parameter-injector:1.25'
     androidTestImplementation 'com.github.sergio-sastre.AndroidUiTestingUtils:utils:2.11.0'
-    debugImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.11.0'
+    debugImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.11.1'
 }
