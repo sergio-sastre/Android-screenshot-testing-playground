@@ -14,11 +14,11 @@ import sergio.sastre.composable.preview.scanner.android.AndroidComposablePreview
 import sergio.sastre.composable.preview.scanner.android.AndroidPreviewInfo
 import sergio.sastre.composable.preview.scanner.android.screenshotid.AndroidPreviewScreenshotIdBuilder
 import sergio.sastre.composable.preview.scanner.core.preview.ComposablePreview
-import snapshot.testing.lazycolumn_previews.roborazzi.utils.DynamicColorRegistry
 import snapshot.testing.lazycolumn_previews.roborazzi.utils.RoborazziComposeOptionsMapper
 import snapshot.testing.lazycolumn_previews.roborazzi.utils.RoborazziConfig
 import snapshot.testing.lazycolumn_previews.roborazzi.utils.RoborazziOptionsMapper
-import snapshot.testing.lazycolumn_previews.roborazzi.utils.ShadowDynamicColorResources
+import snapshot.testing.lazycolumn_previews.roborazzi.utils.dynamiccolor.DynamicColorRegistry
+import snapshot.testing.lazycolumn_previews.roborazzi.utils.dynamiccolor.ShadowDynamicColorResources
 import snapshot.testing.lazycolumn_previews.roborazzi.utils.filePath
 
 /**
