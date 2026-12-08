@@ -77,4 +77,5 @@ dependencies {
     testImplementation 'io.github.takahirom.roborazzi:roborazzi-compose:1.79.0'
     testImplementation 'io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support:1.79.0'
     testImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.10.0'
+    testImplementation 'com.materialkolor:material-kolor:4.1.1'
 }

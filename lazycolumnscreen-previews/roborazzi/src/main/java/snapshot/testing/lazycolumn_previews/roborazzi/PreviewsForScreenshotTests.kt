@@ -1,13 +1,16 @@
 package snapshot.testing.lazycolumn_previews.roborazzi
 
 import android.os.Build
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewDynamicColors
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import com.example.road.to.effective.snapshot.testing.lazycolumnscreen.AppTheme
+import com.example.road.to.effective.snapshot.testing.lazycolumnscreen.CoffeeDrinkAppBar
 import com.example.road.to.effective.snapshot.testing.lazycolumnscreen.CoffeeDrinkItem
 import com.example.road.to.effective.snapshot.testing.lazycolumnscreen.CoffeeDrinkList
 import com.example.road.to.effective.snapshot.testing.lazycolumnscreen.R
@@ -56,6 +59,14 @@ fun CoffeeDrinkListMultiConfigPreview() {
         CoffeeDrinkList(
             coffeeDrink = coffeeDrink
         )
+    }
+}
+
+@PreviewDynamicColors
+@Composable
+fun CoffeeDrinkAppBarWallpaperPreview() {
+    AppTheme {
+        CoffeeDrinkAppBar()
     }
 }
 

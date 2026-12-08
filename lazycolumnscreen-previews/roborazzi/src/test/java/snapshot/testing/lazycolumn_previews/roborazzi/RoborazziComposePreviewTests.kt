@@ -14,9 +14,11 @@ import sergio.sastre.composable.preview.scanner.android.AndroidComposablePreview
 import sergio.sastre.composable.preview.scanner.android.AndroidPreviewInfo
 import sergio.sastre.composable.preview.scanner.android.screenshotid.AndroidPreviewScreenshotIdBuilder
 import sergio.sastre.composable.preview.scanner.core.preview.ComposablePreview
+import snapshot.testing.lazycolumn_previews.roborazzi.utils.DynamicColorRegistry
 import snapshot.testing.lazycolumn_previews.roborazzi.utils.RoborazziComposeOptionsMapper
 import snapshot.testing.lazycolumn_previews.roborazzi.utils.RoborazziConfig
 import snapshot.testing.lazycolumn_previews.roborazzi.utils.RoborazziOptionsMapper
+import snapshot.testing.lazycolumn_previews.roborazzi.utils.ShadowDynamicColorResources
 import snapshot.testing.lazycolumn_previews.roborazzi.utils.filePath
 
 /**
@@ -52,16 +54,22 @@ object ComposablePreviewProviderApi31 : TestParameterValuesProvider() {
 }
 
 @RunWith(RobolectricTestParameterInjector::class)
+@Config(shadows = [ShadowDynamicColorResources::class])
 class RoborazziComposePreviewTests {
 
     @OptIn(ExperimentalRoborazziApi::class)
     private fun snapshot(preview: ComposablePreview<AndroidPreviewInfo>) {
-        captureRoboImage(
-            filePath = filePath(AndroidPreviewScreenshotIdBuilder(preview).build()),
-            roborazziOptions = RoborazziOptionsMapper.createFor(preview),
-            roborazziComposeOptions = RoborazziComposeOptionsMapper.createFor(preview)
-        ){
-            preview()
+        DynamicColorRegistry.activeWallpaper = preview.previewInfo.wallpaper
+        try {
+            captureRoboImage(
+                filePath = filePath(AndroidPreviewScreenshotIdBuilder(preview).build()),
+                roborazziOptions = RoborazziOptionsMapper.createFor(preview),
+                roborazziComposeOptions = RoborazziComposeOptionsMapper.createFor(preview)
+            ) {
+                preview()
+            }
+        } finally {
+            DynamicColorRegistry.reset()
         }
     }
     
