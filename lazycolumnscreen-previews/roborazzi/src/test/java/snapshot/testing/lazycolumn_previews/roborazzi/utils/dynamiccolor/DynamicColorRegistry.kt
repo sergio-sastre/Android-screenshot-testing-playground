@@ -4,20 +4,26 @@ import android.os.Build
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Wallpapers
 import com.materialkolor.PaletteStyle
-import com.materialkolor.ktx.toDynamicScheme
 
 /**
  * Holds the active dynamic color scheme for Roborazzi tests and composes API-level mappers
  * for the current Robolectric SDK level.
  */
 object DynamicColorRegistry {
+    private data class CacheKey(
+        val sdkInt: Int,
+        val seedColor: Color,
+        val style: PaletteStyle,
+    )
+
     private val mappers: List<DynamicColorMapper> = listOf(
         Api31DynamicColorMapper,
         Api34DynamicColorMapper,
         Api35DynamicColorMapper,
     )
 
-    private var colorMap: Map<Int, Int> = emptyMap()
+    private val cache = mutableMapOf<CacheKey, Map<Int, Int>>()
+    private var activeColorMap: Map<Int, Int> = emptyMap()
 
     var activeWallpaper: Int = Wallpapers.NONE
         set(value) {
@@ -33,15 +39,21 @@ object DynamicColorRegistry {
         }
 
     fun setSeedColor(seedColor: Color?, style: PaletteStyle = PaletteStyle.TonalSpot) {
-        val activeMappers = mappers.filter { Build.VERSION.SDK_INT >= it.minSdk }
-        if (seedColor == null || activeMappers.isEmpty()) {
-            colorMap = emptyMap()
+        if (seedColor == null) {
+            activeColorMap = emptyMap()
             return
         }
-        val lightScheme = seedColor.toDynamicScheme(isDark = false, style = style)
-        val darkScheme = seedColor.toDynamicScheme(isDark = true, style = style)
-        colorMap = buildMap {
-            activeMappers.forEach { putAll(it.mapColors(lightScheme, darkScheme)) }
+        val sdkInt = Build.VERSION.SDK_INT
+        activeColorMap = cache.getOrPut(CacheKey(sdkInt, seedColor, style)) {
+            val activeMappers = mappers.filter { sdkInt >= it.minSdk }
+            if (activeMappers.isEmpty()) {
+                emptyMap()
+            } else {
+                val schemes = DynamicSchemes(seedColor, style)
+                buildMap {
+                    activeMappers.forEach { putAll(it.mapColors(schemes)) }
+                }
+            }
         }
     }
 
@@ -49,5 +61,5 @@ object DynamicColorRegistry {
         activeWallpaper = Wallpapers.NONE
     }
 
-    fun getColor(id: Int): Int? = colorMap[id]
+    fun getColor(id: Int): Int? = activeColorMap[id]
 }

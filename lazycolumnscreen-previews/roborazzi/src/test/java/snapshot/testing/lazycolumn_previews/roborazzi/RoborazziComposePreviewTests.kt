@@ -53,6 +53,11 @@ object ComposablePreviewProviderApi31 : TestParameterValuesProvider() {
         cachedPreviews.filter { it.previewInfo.apiLevel == 31 }
 }
 
+object ComposablePreviewProviderApi30 : TestParameterValuesProvider() {
+    override fun provideValues(context: Context?): List<ComposablePreview<AndroidPreviewInfo>> =
+        cachedPreviews.filter { it.previewInfo.apiLevel == 30 }
+}
+
 @RunWith(RobolectricTestParameterInjector::class)
 @Config(shadows = [ShadowDynamicColorResources::class])
 class RoborazziComposePreviewTests {
@@ -88,6 +93,16 @@ class RoborazziComposePreviewTests {
     @Test
     fun snapshotApi31(
         @TestParameter(valuesProvider = ComposablePreviewProviderApi31::class)
+        preview: ComposablePreview<AndroidPreviewInfo>,
+    ) {
+        snapshot(preview)
+    }
+
+    @GraphicsMode(NATIVE)
+    @Config(sdk = [30])
+    @Test
+    fun snapshotApi30(
+        @TestParameter(valuesProvider = ComposablePreviewProviderApi30::class)
         preview: ComposablePreview<AndroidPreviewInfo>,
     ) {
         snapshot(preview)

@@ -9,13 +9,10 @@ import com.materialkolor.scheme.DynamicScheme
 internal object Api34DynamicColorMapper : DynamicColorMapper {
     override val minSdk: Int = Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 
-    override fun mapColors(
-        lightScheme: DynamicScheme,
-        darkScheme: DynamicScheme,
-    ): Map<Int, Int> = buildMap {
-        putLightTokens(lightScheme)
-        putDarkTokens(darkScheme)
-        putFixedTokens(lightScheme)
+    override fun mapColors(schemes: DynamicSchemes): Map<Int, Int> = buildMap {
+        putLightTokens(schemes.light)
+        putDarkTokens(schemes.dark)
+        putFixedTokens(schemes.light)
     }
 
     private fun MutableMap<Int, Int>.putLightTokens(lightScheme: DynamicScheme) {

@@ -1,7 +1,6 @@
 package snapshot.testing.lazycolumn_previews.roborazzi.utils.dynamiccolor
 
 import android.os.Build
-import com.materialkolor.scheme.DynamicScheme
 
 /**
  * Maps Android 15 (API 35+) error tonal palette system color resources (`system_error_*`).
@@ -9,12 +8,9 @@ import com.materialkolor.scheme.DynamicScheme
 internal object Api35DynamicColorMapper : DynamicColorMapper {
     override val minSdk: Int = Build.VERSION_CODES.VANILLA_ICE_CREAM
 
-    override fun mapColors(
-        lightScheme: DynamicScheme,
-        darkScheme: DynamicScheme,
-    ): Map<Int, Int> = buildMap {
+    override fun mapColors(schemes: DynamicSchemes): Map<Int, Int> = buildMap {
         putTonalPalette(
-            palette = lightScheme.errorPalette,
+            palette = schemes.light.errorPalette,
             resIds = intArrayOf(
                 android.R.color.system_error_0,
                 android.R.color.system_error_10,

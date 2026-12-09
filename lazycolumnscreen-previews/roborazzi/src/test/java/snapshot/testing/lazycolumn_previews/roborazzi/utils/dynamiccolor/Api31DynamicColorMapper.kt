@@ -1,7 +1,6 @@
 package snapshot.testing.lazycolumn_previews.roborazzi.utils.dynamiccolor
 
 import android.os.Build
-import com.materialkolor.scheme.DynamicScheme
 
 /**
  * Maps Android 12 (API 31+) tonal palette system color resources (`system_accent1..3`,
@@ -10,12 +9,9 @@ import com.materialkolor.scheme.DynamicScheme
 internal object Api31DynamicColorMapper : DynamicColorMapper {
     override val minSdk: Int = Build.VERSION_CODES.S
 
-    override fun mapColors(
-        lightScheme: DynamicScheme,
-        darkScheme: DynamicScheme,
-    ): Map<Int, Int> = buildMap {
+    override fun mapColors(schemes: DynamicSchemes): Map<Int, Int> = buildMap {
         putTonalPalette(
-            palette = lightScheme.primaryPalette,
+            palette = schemes.light.primaryPalette,
             resIds = intArrayOf(
                 android.R.color.system_accent1_0,
                 android.R.color.system_accent1_10,
@@ -33,7 +29,7 @@ internal object Api31DynamicColorMapper : DynamicColorMapper {
             ),
         )
         putTonalPalette(
-            palette = lightScheme.secondaryPalette,
+            palette = schemes.light.secondaryPalette,
             resIds = intArrayOf(
                 android.R.color.system_accent2_0,
                 android.R.color.system_accent2_10,
@@ -51,7 +47,7 @@ internal object Api31DynamicColorMapper : DynamicColorMapper {
             ),
         )
         putTonalPalette(
-            palette = lightScheme.tertiaryPalette,
+            palette = schemes.light.tertiaryPalette,
             resIds = intArrayOf(
                 android.R.color.system_accent3_0,
                 android.R.color.system_accent3_10,
@@ -69,7 +65,7 @@ internal object Api31DynamicColorMapper : DynamicColorMapper {
             ),
         )
         putTonalPalette(
-            palette = lightScheme.neutralPalette,
+            palette = schemes.light.neutralPalette,
             resIds = intArrayOf(
                 android.R.color.system_neutral1_0,
                 android.R.color.system_neutral1_10,
@@ -87,7 +83,7 @@ internal object Api31DynamicColorMapper : DynamicColorMapper {
             ),
         )
         putTonalPalette(
-            palette = lightScheme.neutralVariantPalette,
+            palette = schemes.light.neutralVariantPalette,
             resIds = intArrayOf(
                 android.R.color.system_neutral2_0,
                 android.R.color.system_neutral2_10,

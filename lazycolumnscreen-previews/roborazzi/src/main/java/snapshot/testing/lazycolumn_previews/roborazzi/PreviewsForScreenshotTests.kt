@@ -1,5 +1,6 @@
 package snapshot.testing.lazycolumn_previews.roborazzi
 
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
@@ -8,6 +9,7 @@ import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.compose.ui.tooling.preview.Wallpapers
 import com.example.road.to.effective.snapshot.testing.lazycolumnscreen.AppTheme
 import com.example.road.to.effective.snapshot.testing.lazycolumnscreen.CoffeeDrinkAppBar
 import com.example.road.to.effective.snapshot.testing.lazycolumnscreen.CoffeeDrinkItem
@@ -66,6 +68,15 @@ fun CoffeeDrinkListMultiConfigPreview() {
 @PreviewDynamicColorsDark
 @Composable
 fun CoffeeDrinkAppBarWallpaperPreview() {
+    AppTheme {
+        CoffeeDrinkAppBar()
+    }
+}
+
+@Preview(name = "Red API 30", apiLevel = 30, wallpaper = Wallpapers.RED_DOMINATED_EXAMPLE)
+@Preview(name = "Red Dark API 30", apiLevel = 30, wallpaper = Wallpapers.RED_DOMINATED_EXAMPLE, uiMode = UI_MODE_NIGHT_YES)
+@Composable
+fun CoffeeDrinkAppBarWallpaperApi30Preview() {
     AppTheme {
         CoffeeDrinkAppBar()
     }
