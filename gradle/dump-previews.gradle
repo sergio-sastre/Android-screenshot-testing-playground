@@ -113,10 +113,12 @@ def dumpPreviews = tasks.register('dumpPreviews', DumpPreviewsTask) {
 // Register the generated assets directory with AGP so `dumpPreviews` runs automatically before
 // packaging androidTest assets (without writing untracked JSON files into src/androidTest/assets).
 androidComponents {
-    onVariants(selector().withName(dumpPreviewsExt.variantName.get())) { variant ->
-        variant.androidTest?.sources?.assets?.addGeneratedSourceDirectory(
-                dumpPreviews,
-                { it.outputAssetsDir }
-        )
+    onVariants(selector().all()) { variant ->
+        if (variant.name == dumpPreviewsExt.variantName.get()) {
+            variant.androidTest?.sources?.assets?.addGeneratedSourceDirectory(
+                    dumpPreviews,
+                    { it.outputAssetsDir }
+            )
+        }
     }
 }

@@ -99,8 +99,11 @@ object ActivityScenarioForComposablePreviewRule {
             .ifBlank { "en" }
 
         val showSystemUi = preview.previewInfo.showSystemUi
-        val backgroundColor = when (showSystemUi) {
-            true -> null
+        val backgroundColor = when (preview.previewInfo.showBackground) {
+            true -> when (preview.previewInfo.backgroundColor != 0L) {
+                true -> preview.previewInfo.backgroundColor.toInt()
+                false -> Color.WHITE
+            }
             false -> Color.TRANSPARENT
         }
         return ActivityScenarioForComposableRule(
