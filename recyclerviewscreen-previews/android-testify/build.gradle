@@ -5,6 +5,8 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
+apply from: "$rootDir/gradle/dump-previews.gradle"
+
 ext {
     SCREENSHOT_ANNOTATION = "screenshotAnnotation"
     RECORD_MODE_GMD = "recordModeGmd"
@@ -124,7 +126,7 @@ dependencies {
     androidTestImplementation 'com.google.testparameterinjector:test-parameter-injector:1.25'
     androidTestImplementation 'com.github.sergio-sastre.AndroidUiTestingUtils:utils:2.11.0'
     androidTestImplementation 'com.github.sergio-sastre.AndroidUiTestingUtils:android-testify:2.11.0'
-    debugImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.10.0'
+    debugImplementation 'io.github.sergio-sastre.ComposablePreviewScanner:android:0.11.1'
 
     androidTestImplementation 'androidx.test:rules:1.7.0'
 
